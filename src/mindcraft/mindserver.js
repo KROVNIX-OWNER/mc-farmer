@@ -311,12 +311,29 @@ export function createMindServer(host_public = false, port = 8080, options = {})
     });
 
     app.post('/api/farmer/command', requireAdminPin, (req, res) => {
+        const name = String(req.body?.name || '').trim();
+        const params = req.body?.params || {};
         const conn = agent_connections['farmer'];
+
+        if (name === '!stop' || name === '!disconnect') {
+            if (conn) {
+                conn.stopped = true;
+                conn.in_game = false;
+            }
+            mindcraft.stopAgent('farmer');
+            agentsStatusUpdate();
+            return res.json({ ok: true, result: 'Farmer stopped and disconnected from Minecraft server.' });
+        }
+        if (name === '!restart' || name === '!start') {
+            if (conn) conn.stopped = false;
+            mindcraft.startAgent('farmer');
+            agentsStatusUpdate();
+            return res.json({ ok: true, result: 'Farmer starting and connecting to Minecraft server...' });
+        }
+
         if (!conn?.socket) {
             return res.status(404).json({ ok: false, error: 'Farmer agent is not connected right now.' });
         }
-        const name = String(req.body?.name || '').trim();
-        const params = req.body?.params || {};
         const allowed = new Set([
             '!scanProperty', '!harvestMatureCrops', '!replantFarm',
             '!storeFarmSurplus', '!farmerEat', '!farmerCraftFood',
