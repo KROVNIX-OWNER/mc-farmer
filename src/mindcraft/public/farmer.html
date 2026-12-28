@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS // FARMER AI V27.0 OMEGA SOVEREIGN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+  :root {
+    --bg: #030712;
+    --glass: rgba(13, 21, 38, 0.58);
+    --glass-inset: rgba(255, 255, 255, 0.032);
+    --border: rgba(255, 255, 255, 0.11);
+    --specular: rgba(255, 255, 255, 0.18);
+    --text: #f1f6ff;
+    --muted: #8ea4c8;
+    --cyan: #56e8ff;
+    --emerald: #38f2a0;
+    --amber: #ffca52;
+    --rose: #ff6284;
+    --violet: #b993ff;
+    --blue: #60a5fa;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px 20px 28px;
+    overflow-x: hidden;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .spatial-backdrop {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 45% at 12% 8%, rgba(56, 189, 248, 0.15), transparent 65%),
+      radial-gradient(ellipse 52% 46% at 88% 16%, rgba(167, 139, 250, 0.14), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 52% 94%, rgba(52, 211, 153, 0.11), transparent 65%),
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  }
+
+  .shell { max-width: 1580px; margin: 0 auto; position: relative; z-index: 1; perspective: 1400px; }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(20, 32, 56, 0.66), rgba(10, 17, 32, 0.58));
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.62), inset 0 1px 0 var(--specular);
+    border-radius: 20px;
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .glass:hover { border-color: rgba(255, 255, 255, 0.19); }
+
+  .hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 15px 22px; margin-bottom: 13px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), var(--emerald), transparent);
+    opacity: 0.78;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .avatar-orb {
+    width: 46px; height: 46px; border-radius: 14px; position: relative;
+    background: linear-gradient(135deg, rgba(86,232,255,0.22), rgba(56,242,160,0.18));
+    border: 1px solid rgba(86,232,255,0.44);
+    display: grid; place-items: center; font-size: 22px;
+    box-shadow: 0 8px 24px rgba(86, 232, 255, 0.18), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .live-dot {
+    position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--emerald); border: 2px solid #081020; box-shadow: 0 0 12px var(--emerald);
+  }
+  .brand h1 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+    background: linear-gradient(95deg, #ffffff 10%, #bfefff 55%, #a7f3d0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .pill-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill-badge.ok { color: var(--emerald); border-color: rgba(56,242,160,0.4); background: rgba(56,242,160,0.08); }
+  .pill-badge.warn { color: var(--amber); border-color: rgba(255,202,82,0.4); background: rgba(255,202,82,0.08); }
+  .pill-badge.bad { color: var(--rose); border-color: rgba(255,98,132,0.45); background: rgba(255,98,132,0.1); }
+  .pill-badge.info { color: #d6e8ff; }
+
+  .alert-banner {
+    display: none; padding: 13px 18px; border-radius: 14px; margin-bottom: 14px;
+    background: rgba(255, 98, 132, 0.14); border: 1px solid rgba(255, 98, 132, 0.45);
+    color: #ffd0da; font-size: 13px; font-weight: 600;
+  }
+  .alert-banner code { background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 6px; color: #fff; font-family: 'JetBrains Mono', monospace; }
+
+  .ribbon { display: grid; grid-template-columns: 2.2fr repeat(5, 1fr); gap: 10px; margin-bottom: 13px; }
+  @media (max-width: 1120px) { .ribbon { grid-template-columns: repeat(2, 1fr); } }
+  .rib-card {
+    padding: 12px 15px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02));
+    border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .rib-card:hover { transform: translateY(-2px) translateZ(6px); border-color: rgba(86,232,255,0.35); }
+  .rib-k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.75px; color: var(--muted); }
+  .rib-v { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; margin-top: 5px; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; margin-bottom: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn {
+    background: rgba(255, 255, 255, 0.05); color: var(--text);
+    border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.18s var(--ease), background 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+  .btn:hover { transform: translateY(-1.5px); background: rgba(86, 232, 255, 0.13); border-color: rgba(86, 232, 255, 0.48); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn.primary { background: linear-gradient(135deg, rgba(56,242,160,0.22), rgba(86,232,255,0.18)); border-color: rgba(56,242,160,0.5); color: #b8ffdf; }
+  .btn.active { background: rgba(86,232,255,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn.danger { background: rgba(255,98,132,0.14); border-color: rgba(255,98,132,0.42); color: #ffb3c4; }
+  .toast-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--cyan);
+    padding: 6px 11px; border-radius: 999px; background: rgba(86,232,255,0.08); border: 1px solid rgba(86,232,255,0.22);
+  }
+
+  .order-bar { display: flex; gap: 10px; padding: 10px 14px; margin-bottom: 13px; align-items: center; }
+  .order-bar input {
+    flex: 1; background: rgba(5, 10, 20, 0.65); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 15px; color: var(--text); font-size: 13px; outline: none;
+  }
+  .order-bar input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(86,232,255,0.14); }
+
+  .vitals { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 12px; margin-bottom: 13px; }
+  @media (max-width: 920px) { .vitals { grid-template-columns: 1fr; } }
+  .vital { padding: 14px 17px; }
+  .vital-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px; }
+  .sprites { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  .sprites img { width: 19px; height: 19px; image-rendering: pixelated; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45)); }
+  .cycle-bar {
+    height: 11px; border-radius: 999px; position: relative; margin-top: 10px;
+    background: linear-gradient(90deg, #ffbe46 0%, #56e8ff 32%, #f99b38 52%, #1d2d5c 67%, #091024 90%, #ffbe46 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .cycle-dot {
+    position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--cyan); transform: translateX(-50%);
+    box-shadow: 0 0 14px rgba(86,232,255,0.9); transition: left 0.6s var(--ease);
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 13px; }
+  .kpi {
+    padding: 13px 15px; border-radius: 16px;
+    background: linear-gradient(175deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02));
+    border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .kpi:hover { transform: translateY(-3px) rotateX(3deg); border-color: rgba(86,232,255,0.42); }
+  .kpi-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+  .kpi-val { font-family: 'Space Grotesk', sans-serif; font-size: 25px; font-weight: 700; margin-top: 5px; color: #fff; letter-spacing: -0.5px; }
+
+  .bento { display: grid; grid-template-columns: 1.28fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1080px) { .bento { grid-template-columns: 1fr; } }
+
+  .panel { padding: 17px 19px; margin-bottom: 14px; }
+  .panel-head {
+    font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.85px; color: #d8f4ff;
+    margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  .stage-3d {
+    position: relative; background: radial-gradient(circle at 50% 35%, #0c1830 0%, #040814 78%);
+    border: 1px solid rgba(86, 232, 255, 0.26); border-radius: 16px; overflow: hidden;
+    box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.78), 0 12px 32px rgba(0,0,0,0.45);
+  }
+  #farm-canvas { width: 100%; height: 420px; display: block; cursor: grab; touch-action: none; }
+  #farm-canvas:active { cursor: grabbing; }
+  .hud-3d-bar {
+    position: absolute; bottom: 10px; left: 10px; right: 10px; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .hud-chip {
+    pointer-events: auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #cfe6ff;
+    background: rgba(6, 12, 24, 0.76); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 4px 10px; backdrop-filter: blur(8px);
+  }
+  .hud-chip button {
+    background: none; border: none; color: var(--cyan); font: inherit; cursor: pointer; font-weight: 700;
+  }
+
+  .trend-box { position: relative; }
+  #trend-canvas {
+    width: 100%; height: 155px; display: block;
+    background: rgba(5, 10, 20, 0.72); border: 1px solid var(--border); border-radius: 13px;
+  }
+  .tooltip {
+    position: absolute; pointer-events: none; display: none; z-index: 10;
+    background: rgba(8, 14, 28, 0.92); backdrop-filter: blur(10px);
+    border: 1px solid rgba(86,232,255,0.55); padding: 6px 10px; border-radius: 9px;
+    font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #fff;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; box-shadow: 0 0 8px currentColor; }
+
+  .thought-card {
+    background: var(--glass-inset); border: 1px solid var(--border);
+    border-left: 3px solid var(--violet); padding: 12px 14px; border-radius: 12px;
+    margin-bottom: 10px; font-size: 13px; line-height: 1.45;
+  }
+  .cmd-card {
+    background: rgba(4, 9, 18, 0.72); border: 1px solid var(--border);
+    padding: 11px 13px; border-radius: 12px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; margin-bottom: 10px; line-height: 1.5;
+  }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04); color: var(--muted); cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .tab.active { background: rgba(86,232,255,0.16); color: var(--cyan); border-color: rgba(86,232,255,0.55); }
+
+  .feed { max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+  .feed-item { background: var(--glass-inset); border: 1px solid var(--border); border-radius: 11px; padding: 9px 12px; font-size: 12px; }
+  .feed-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; font-family: 'JetBrains Mono', monospace; }
+  .kind-thought { color: var(--violet); font-weight: 700; }
+  .kind-action { color: var(--cyan); font-weight: 700; }
+  .kind-success { color: var(--emerald); font-weight: 700; }
+  .kind-failure { color: var(--rose); font-weight: 700; }
+  .kind-recovery { color: var(--amber); font-weight: 700; }
+
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .gauge { background: var(--glass-inset); border: 1px solid var(--border); border-radius: 14px; padding: 11px; display: flex; align-items: center; gap: 10px; }
+  .gauge svg { width: 46px; height: 46px; transform: rotate(-90deg); flex-shrink: 0; }
+  .gauge circle { fill: none; stroke-width: 5; }
+  .g-bg { stroke: rgba(255,255,255,0.08); }
+  .g-fg { stroke-linecap: round; transition: stroke-dashoffset 0.6s var(--ease); }
+  .g-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+  .g-val { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+  .bar-row { margin-bottom: 9px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
+  .bar-bg { height: 9px; background: rgba(255,255,255,0.05); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); border-radius: 999px; transition: width 0.6s var(--ease); }
+
+  .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+  .slot {
+    background: var(--glass-inset); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 10px; display: flex; align-items: center; gap: 9px; font-size: 12px;
+    transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .slot:hover { transform: translateY(-1.5px); border-color: rgba(86,232,255,0.42); }
+  .slot img { width: 28px; height: 28px; image-rendering: pixelated; flex-shrink: 0; }
+  .slot .cnt { font-weight: 700; color: var(--cyan); font-family: 'JetBrains Mono', monospace; }
+
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+  .kv { background: var(--glass-inset); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; font-size: 12px; }
+  .kv .k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .kv .v { font-weight: 600; margin-top: 3px; font-family: 'JetBrains Mono', monospace; color: #fff; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pill { background: var(--glass-inset); border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+  .filter-input {
+    background: rgba(5,10,20,0.65); border: 1px solid var(--border); border-radius: 9px;
+    padding: 4px 10px; color: var(--text); font-size: 11.5px; width: 135px; outline: none;
+  }
+  .muted { color: var(--muted); font-size: 11.5px; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(142, 164, 196, 0.24); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="spatial-backdrop"></div>
+
+<div class="shell">
+  <div class="hero glass">
+    <div class="brand">
+      <div class="avatar-orb">🌾<span class="live-dot" id="live-beacon"></span></div>
+      <div>
+        <h1>NEXUS // FARMER AI V28.0 SOVEREIGN</h1>
+        <div class="subtitle" id="subline">Synchronizing 3D Spatial Engine...</div>
+      </div>
+    </div>
+    <div class="badges" id="badges"></div>
+  </div>
+
+  <div class="alert-banner" id="creative-alert">
+    ⚠ Farmer is in <b>CREATIVE</b> mode! Crops will NOT drop items. Run <code>gamemode survival farmer</code> in Aternos Console!
+  </div>
+
+  <div class="ribbon">
+    <div class="rib-card"><div class="rib-k">Active Neural Task</div><div class="rib-v" id="track-target">Idle</div></div>
+    <div class="rib-card"><div class="rib-k">Target Range</div><div class="rib-v" id="track-dist">--</div></div>
+    <div class="rib-card"><div class="rib-k">Velocity</div><div class="rib-v" id="track-speed">0.00 blk/s</div></div>
+    <div class="rib-card"><div class="rib-k">Yield Speed</div><div class="rib-v" id="track-rate">0 / min</div></div>
+    <div class="rib-card"><div class="rib-k">Threat Radar</div><div class="rib-v" id="track-threats" style="color:var(--emerald);">0 Clear</div></div>
+    <div class="rib-card"><div class="rib-k">Uptime</div><div class="rib-v" id="track-uptime">0m 0s</div></div>
+  </div>
+
+  <div class="dock glass">
+    <div class="btn-row">
+      <button class="btn primary" onclick="sendCmd('!harvestMatureCrops', {max_count:20})">🌾 Harvest Cluster</button>
+      <button class="btn" onclick="sendCmd('!storeFarmSurplus')">📦 Store Vault</button>
+      <button class="btn" onclick="sendCmd('!replantFarm', {max_count:16})">🌱 Replant</button>
+      <button class="btn" onclick="sendCmd('!scanProperty')">🔍 Scan</button>
+      <button class="btn" onclick="sendCmd('!farmerCraftFood')">🍞 Bread</button>
+      <button class="btn" onclick="sendCmd('!patrolFarm')">🚶 Patrol</button>
+      <button class="btn" onclick="sendCmd('!farmerSleep')">🛏️ Sleep</button>
+      <button class="btn" onclick="sendCmd('!scanHomeChests')">🧰 Scan House Chests</button>
+      <button class="btn" onclick="sendCmd('!repairFarmSoil')">⛏ Till Soil</button>
+      <button class="btn" onclick="sendCmd('!tendAnimals')">🐔 Feed Animals</button>
+      <button class="btn" onclick="sendCmd('!useBoneMeal')">🦴 Bone Meal</button>
+      <button class="btn" onclick="sendCmd('!harvestTrees')">🌲 Cut & Replant Trees</button>
+      <button class="btn" onclick="sendCmd('!tradeVillagers')">💎 Trade Crops</button>
+      <button class="btn" onclick="sendCmd('!scanFullProperty')">🗺 Full Scan</button>
+      <button class="btn" onclick="sendCmd('!lightPatrol')">🔦 Torch Guard</button>
+      <button class="btn" onclick="sendCmd('!deliverToOwner')">🎁 Deliver Owner</button>
+      <button class="btn" onclick="sendCmd('!autoFish')">🎣 Auto Fish</button>
+      <button class="btn" onclick="sendCmd('!equipGear')">🛡️ Equip Gear</button>
+      <button class="btn" onclick="sendCmd('!hydrateFarm')">💧 Hydrate</button>
+      <button class="btn" onclick="sendCmd('!restockSupplies')">🧰 Supplies</button>
+      <button class="btn" onclick="sendCmd('!defendCompound')">⚔️ Defend</button>
+      <button class="btn" onclick="sendCmd('!lockPerimeter')">🔒 Lock Gates</button>
+      <button class="btn" onclick="sendCmd('!consolidateChests')">🗃️ Consolidate</button>
+      <button class="btn" id="cull-btn" onclick="sendCmd('!toggleCullMode')">🥩 Herd Cap: Peaceful</button>
+      <button class="btn" id="pause-btn" onclick="togglePause()">⏸ Pause Brain</button>
+      <button class="btn" onclick="clearBlocked()">🧹 Clear Blocked</button>
+      <button class="btn" onclick="exportReport()">⬇ Export JSON</button>
+      <button class="btn danger" onclick="sendCmd('!stop')">⏹️ Stop</button>
+      <button class="btn" onclick="sendCmd('!restart')">🔄 Restart</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="btn active" id="live-toggle" onclick="toggleLive()">● SSE Live</button>
+      <div class="toast-pill" id="cmd-toast">3D Engine Ready</div>
+    </div>
+  </div>
+
+  <div class="order-bar glass">
+    <input id="order-input" type="text" placeholder="Transmit direct directive to Farmer (e.g., 'Harvest carrots first' or 'Store all surplus in chest')..." onkeydown="if(event.key==='Enter') sendOrder()">
+    <button class="btn primary" onclick="sendOrder()">⚡ Transmit Order</button>
+  </div>
+
+  <div class="vitals">
+    <div class="vital glass">
+      <div class="vital-head"><span>Vitality</span><span id="hp-text">20 / 20</span></div>
+      <div class="sprites" id="hearts-row"></div>
+    </div>
+    <div class="vital glass">
+      <div class="vital-head"><span>Stamina & Food Reserve</span><span id="food-text">20 / 20</span></div>
+      <div class="sprites" id="food-row"></div>
+    </div>
+    <div class="vital glass">
+      <div class="vital-head"><span>Orbital Day / Night Telemetry</span><span id="clock-text">DAY (0 / 24000)</span></div>
+      <div class="cycle-bar"><div class="cycle-dot" id="clock-pin" style="left:0%;"></div></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="stats-grid"></div>
+
+  <div class="bento">
+    <div>
+      <div class="panel glass">
+        <div class="panel-head">
+          <span>🧊 Interactive 3D Voxel Farm Twin & Holo-Radar</span>
+          <div class="tabs">
+            <span class="tab active" id="cam-3d" onclick="setCamera('3d')">🧊 3D Orbit</span>
+            <span class="tab" id="cam-3dfollow" onclick="setCamera('3dfollow')">🎥 3D Chase</span>
+            <span class="tab" id="cam-2d" onclick="setCamera('2d')">🗺️ 2D Click-Nav</span>
+          </div>
+        </div>
+        <div class="stage-3d">
+          <canvas id="farm-canvas" width="880" height="420"></canvas>
+          <div class="hud-3d-bar">
+            <div class="hud-chip" id="cam-readout">Drag: Orbit 360° · Wheel: Zoom</div>
+            <div style="display:flex;gap:6px;">
+              <span class="hud-chip"><button onclick="toggleAutoSpin()" id="spin-btn">⟳ Spin: OFF</button></span>
+              <span class="hud-chip"><button onclick="resetCam3D()">⟲ Reset Cam</button></span>
+            </div>
+          </div>
+          <div class="tooltip" id="map-tooltip"></div>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="color:#56e8ff;background:#56e8ff;"></span>3D Farmer + Laser Target</span>
+          <span><span class="dot" style="color:#ff9f43;background:#ff9f43;"></span>Carrots</span>
+          <span><span class="dot" style="color:#ffd166;background:#ffd166;"></span>Potatoes</span>
+          <span><span class="dot" style="color:#38f2a0;background:#38f2a0;"></span>Sugar Cane (3D Stalks)</span>
+          <span><span class="dot" style="color:#ffca52;background:#ffca52;"></span>Empty Soil</span>
+          <span><span class="dot" style="color:#b993ff;background:#b993ff;"></span>3D Bed</span>
+          <span><span class="dot" style="color:#60a5fa;background:#60a5fa;"></span>3D Vault Chest</span>
+          <span><span class="dot" style="color:#ff6284;background:#ff6284;"></span>Target / Threat</span>
+        </div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head"><span>📈 Output & Vault Growth Curves</span><span class="muted">Green: Harvested · Cyan: Replanted · Blue: Stored</span></div>
+        <div class="trend-box">
+          <canvas id="trend-canvas" width="780" height="155"></canvas>
+          <div class="tooltip" id="trend-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head"><span>🧠 Neural Core & Memory State</span><span class="muted" id="updated-at">--</span></div>
+        <div class="thought-card">
+          <div class="muted" style="margin-bottom:4px;font-weight:700;">ACTIVE THOUGHT</div>
+          <div id="current-thought">Waiting for neural response...</div>
+        </div>
+        <div class="cmd-card">
+          <div><span class="muted">LAST COMMAND:</span> <span id="last-command" style="color:var(--cyan);">--</span></div>
+          <div style="margin-top:4px;"><span class="muted">RESULT:</span> <span id="last-output">--</span></div>
+        </div>
+        <div class="thought-card" style="border-left-color:var(--cyan);margin-bottom:0;">
+          <div class="muted" style="margin-bottom:4px;font-weight:700;">LONG-TERM MEMORY SNAPSHOT</div>
+          <div id="memory-summary" style="font-size:12px;">No saved memory yet.</div>
+        </div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head">
+          <span>📜 Neural Decision Stream</span>
+          <div class="tabs" id="feed-tabs">
+            <span class="tab active" data-filter="all">All</span>
+            <span class="tab" data-filter="thought">Thoughts</span>
+            <span class="tab" data-filter="action">Actions</span>
+            <span class="tab" data-filter="success">Success</span>
+            <span class="tab" data-filter="failure">Failures</span>
+          </div>
+        </div>
+        <div class="feed" id="brain-feed"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel glass">
+        <div class="panel-head"><span>🌱 Sector Crop Telemetry & Gauges</span><span class="muted" id="last-scan">--</span></div>
+        <div class="gauges" id="gauges-row"></div>
+        <div class="kv-grid" id="radar-grid" style="margin-bottom:14px;"></div>
+        <div id="crop-bars" style="margin-bottom:12px;"></div>
+        <div class="muted" style="font-weight:700;">MATURE CROPS READY NOW</div>
+        <div class="pill-list" id="mature-breakdown"></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head"><span>🌾 Harvest Yield by Crop</span><span class="muted">Lifetime Breakdown</span></div>
+        <div class="inv-grid" id="crop-yield-grid"></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head">
+          <span>🎒 Pocket Inventory</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="filter-input" type="text" placeholder="Filter items..." oninput="setInvFilter(this.value)">
+            <span class="muted" id="inv-summary">0 items</span>
+          </div>
+        </div>
+        <div class="inv-grid" id="inventory-grid"></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head"><span>📦 Personal House Vault</span><span class="muted" id="chest-summary">Synced on deposit</span></div>
+        <div class="inv-grid" id="chest-grid"></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head"><span>🏠 Home Sanctuary (384, 121, 557) & Defense</span></div>
+        <div class="kv-grid" id="home-assets" style="margin-bottom:12px;"></div>
+        <div class="muted" style="font-weight:700;">COMPOUND ASSETS & THREATS</div>
+        <div class="pill-list" id="compound-assets" style="margin-bottom:8px;"></div>
+        <div class="pill-list" id="threats-list" style="margin-bottom:8px;"></div>
+        <div class="pill-list" id="lessons-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = (iso) => { if (!iso) return '--'; try { return new Date(iso).toLocaleTimeString(); } catch { return iso; } };
+
+let activeFilter = 'all';
+let cameraMode = '3d';
+let liveEnabled = true;
+let latestData = null;
+let mapMarkers = [];
+let lastFeedHash = '';
+let lastInvHash = '';
+let lastChestHash = '';
+let lastYieldHash = '';
+let lastStatsHash = '';
+let lastProjectMeta = null;
+let invFilterText = '';
+let clickRipples = [];
+let trendPointsMeta = [];
+
+// 3D Interactive Camera + Silk Interpolation
+const cam3d = { yaw: -0.68, pitch: 0.62, zoom: 1.0, autoSpin: false, dragging: false, lastX: 0, lastY: 0 };
+const smoothPos = { x: 384, y: 121, z: 557, yaw: 0, ready: false };
+
+function resetCam3D() {
+  cam3d.yaw = -0.68; cam3d.pitch = 0.62; cam3d.zoom = 1.0;
+}
+function toggleAutoSpin() {
+  cam3d.autoSpin = !cam3d.autoSpin;
+  document.getElementById('spin-btn').textContent = cam3d.autoSpin ? '⟳ Spin: ON' : '⟳ Spin: OFF';
+}
+
+document.getElementById('feed-tabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  activeFilter = tab.dataset.filter;
+  document.querySelectorAll('#feed-tabs .tab').forEach((t) => t.classList.toggle('active', t === tab));
+  if (latestData) renderFeed(latestData.brain?.brain_log || []);
+});
+
+function setCamera(mode) {
+  cameraMode = mode;
+  ['3d', '3dfollow', '2d'].forEach((m) => document.getElementById('cam-' + m).classList.toggle('active', m === mode));
+  document.getElementById('farm-canvas').style.cursor = mode === '2d' ? 'crosshair' : 'grab';
+  document.getElementById('cam-readout').textContent = mode === '2d'
+    ? 'Click anywhere inside perimeter to move Farmer'
+    : 'Drag: Orbit 360° · Wheel: Zoom';
+}
+
+function toggleLive() {
+  liveEnabled = !liveEnabled;
+  const btn = document.getElementById('live-toggle');
+  btn.textContent = liveEnabled ? '● SSE Live' : '❚❚ Paused';
+  btn.classList.toggle('active', liveEnabled);
+}
+
+function togglePause() {
+  const paused = Boolean(latestData?.brain?.live?.paused);
+  sendCmd(paused ? '!resumeFarmer' : '!pauseFarmer');
+}
+
+function exportReport() {
+  if (!latestData) return;
+  const blob = new Blob([JSON.stringify(latestData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `farmer-telemetry-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById('cmd-toast').textContent = '✓ Exported JSON';
+}
+
+function setInvFilter(val) {
+  invFilterText = String(val || '').trim().toLowerCase();
+  lastInvHash = '';
+  lastChestHash = '';
+  if (latestData) applyPayload(latestData);
+}
+
+function adminHeaders(extra = {}) {
+  const pin = localStorage.getItem('farmer_admin_pin') || '';
+  return pin ? { ...extra, 'x-admin-pin': pin } : extra;
+}
+
+function promptForPinIfNeeded(res, data) {
+  if (res.status === 401 || data?.auth_required) {
+    const p = window.prompt('Enter Farmer Admin PIN:');
+    if (p !== null) {
+      localStorage.setItem('farmer_admin_pin', p.trim());
+      return true;
+    }
+  }
+  return false;
+}
+
+async function sendCmd(name, params = {}) {
+  const toast = document.getElementById('cmd-toast');
+  toast.textContent = `Running ${name}...`;
+  try {
+    let res = await fetch('/api/farmer/command', {
+      method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ name, params }),
+    });
+    let data = await res.json();
+    if (promptForPinIfNeeded(res, data)) {
+      res = await fetch('/api/farmer/command', {
+        method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ name, params }),
+      });
+      data = await res.json();
+    }
+    toast.textContent = data.ok ? `✓ ${name} done` : `✗ ${data.error || 'failed'}`;
+  } catch (err) { toast.textContent = `✗ ${err.message}`; }
+}
+
+async function clearBlocked() {
+  const toast = document.getElementById('cmd-toast');
+  toast.textContent = 'Clearing blocked...';
+  try {
+    let res = await fetch('/api/farmer/clear-blocked', { method: 'POST', headers: adminHeaders() });
+    let data = await res.json();
+    if (promptForPinIfNeeded(res, data)) {
+      res = await fetch('/api/farmer/clear-blocked', { method: 'POST', headers: adminHeaders() });
+      data = await res.json();
+    }
+    toast.textContent = data.ok ? '✓ Blocked cleared' : `✗ ${data.error}`;
+  } catch (err) { toast.textContent = `✗ ${err.message}`; }
+}
+
+async function sendOrder() {
+  const input = document.getElementById('order-input');
+  const message = input.value.trim();
+  if (!message) return;
+  const toast = document.getElementById('cmd-toast');
+  toast.textContent = 'Transmitting...';
+  try {
+    let res = await fetch('/api/farmer/prompt', {
+      method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ message }),
+    });
+    let data = await res.json();
+    if (promptForPinIfNeeded(res, data)) {
+      res = await fetch('/api/farmer/prompt', {
+        method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ message }),
+      });
+      data = await res.json();
+    }
+    if (data.ok) { input.value = ''; toast.textContent = '✓ Order queued'; }
+    else toast.textContent = `✗ ${data.error}`;
+  } catch (err) { toast.textContent = `✗ ${err.message}`; }
+}
+
+function renderSprites(elId, value, fullImg, emptyImg) {
+  const full = Math.floor((value || 0) / 2);
+  let html = '';
+  for (let i = 0; i < 10; i++) html += `<img src="${i < full ? fullImg : emptyImg}" alt="">`;
+  document.getElementById(elId).innerHTML = html;
+}
+
+function renderItemGrid(elId, obj, emptyText) {
+  const q = (elId === 'inventory-grid' || elId === 'chest-grid') ? invFilterText : '';
+  const entries = Object.entries(obj || {})
+    .filter(([k]) => !q || k.toLowerCase().includes(q))
+    .sort((a, b) => b[1] - a[1]);
+  document.getElementById(elId).innerHTML = entries.length
+    ? entries.map(([k, v]) => `
+        <div class="slot">
+          <img src="/assets/item/farmer/${encodeURIComponent(k)}.png" alt="${esc(k)}">
+          <div><div style="font-size:11px;color:var(--muted);">${esc(k)}</div><div class="cnt">x${esc(v)}</div></div>
+        </div>`).join('')
+    : `<div class="muted">${esc(emptyText)}</div>`;
+}
+
+function renderFeed(feed) {
+  const filtered = activeFilter === 'all' ? feed : feed.filter((e) => e.kind === activeFilter);
+  const hash = activeFilter + '|' + JSON.stringify(filtered.slice(0, 12));
+  if (hash === lastFeedHash) return;
+  lastFeedHash = hash;
+  document.getElementById('brain-feed').innerHTML = filtered.length
+    ? filtered.map((e) => `
+        <div class="feed-item">
+          <div class="feed-meta"><span class="kind-${esc(e.kind)}">${esc(String(e.kind || 'info').toUpperCase())}</span><span>${fmtTime(e.at)}</span></div>
+          <div>${esc(e.message)}</div>
+        </div>`).join('')
+    : '<div class="muted">No events in this filter yet.</div>';
+}
+
+function cropColors(name) {
+  if (name === 'carrots') return { top: '#ff9f43', left: '#e07a16', right: '#b85d08' };
+  if (name === 'potatoes') return { top: '#ffd166', left: '#dfb03c', right: '#b5891c' };
+  if (name === 'wheat') return { top: '#bef264', left: '#84cc16', right: '#65a30d' };
+  return { top: '#38f2a0', left: '#16c978', right: '#0d9a5b' };
+}
+
+function drawTrend(series) {
+  const c = document.getElementById('trend-canvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  trendPointsMeta = [];
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let y = 26; y < H; y += 32) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  if (!series || series.length < 2) {
+    ctx.fillStyle = '#8ea4c8';
+    ctx.font = '12px JetBrains Mono, monospace';
+    ctx.fillText('Calibrating telemetry curves...', 18, H / 2);
+    return;
+  }
+  const pad = 16;
+  const maxVal = Math.max(10, ...series.flatMap((p) => [p.h || 0, p.r || 0, p.s || 0]));
+  const plotCurve = (key, color, fillRgba) => {
+    const pts = series.map((pt, idx) => ({
+      x: pad + (idx / Math.max(1, series.length - 1)) * (W - pad * 2),
+      y: H - pad - ((pt[key] || 0) / maxVal) * (H - pad * 2),
+      raw: pt,
+    }));
+    if (key === 'h') trendPointsMeta = pts;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2;
+      const my = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
+    if (fillRgba) {
+      ctx.lineTo(pts[pts.length - 1].x, H - pad);
+      ctx.lineTo(pts[0].x, H - pad);
+      ctx.closePath();
+      ctx.fillStyle = fillRgba;
+      ctx.fill();
+    }
+  };
+  plotCurve('s', '#60a5fa', 'rgba(96,165,250,0.08)');
+  plotCurve('r', '#56e8ff', 'rgba(86,232,255,0.08)');
+  plotCurve('h', '#38f2a0', 'rgba(56,242,160,0.13)');
+}
+
+// ==========================================
+// 3D PERSPECTIVE VOXEL ENGINE
+// ==========================================
+function drawScene3D(brain, nowTs) {
+  const canvas = document.getElementById('farm-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const prop = brain.property || {};
+  const live = brain.live || {};
+  const b = prop.bounds || { minX: 278, maxX: 393, minZ: 547, maxZ: 606 };
+  mapMarkers = [];
+
+  if (live.position) {
+    const [tx, ty, tz] = live.position;
+    if (!smoothPos.ready) {
+      smoothPos.x = tx; smoothPos.y = ty; smoothPos.z = tz; smoothPos.yaw = live.yaw || 0; smoothPos.ready = true;
+    } else {
+      smoothPos.x += (tx - smoothPos.x) * 0.16;
+      smoothPos.y += (ty - smoothPos.y) * 0.16;
+      smoothPos.z += (tz - smoothPos.z) * 0.16;
+      const dyaw = (live.yaw || 0) - smoothPos.yaw;
+      smoothPos.yaw += Math.atan2(Math.sin(dyaw), Math.cos(dyaw)) * 0.2;
+    }
+  }
+
+  if (cameraMode === '2d') {
+    const pad = 28;
+    const spanX = Math.max(1, b.maxX - b.minX), spanZ = Math.max(1, b.maxZ - b.minZ);
+    const project = (x, z) => [pad + ((x - b.minX) / spanX) * (W - pad * 2), pad + ((z - b.minZ) / spanZ) * (H - pad * 2)];
+    lastProjectMeta = {
+      b,
+      unproject: (px, py) => [Math.round(b.minX + ((px - pad) / (W - pad * 2)) * spanX), Math.round(b.minZ + ((py - pad) / (H - pad * 2)) * spanZ)],
+    };
+    const c1 = project(b.minX, b.minZ), c2 = project(b.maxX, b.minZ), c3 = project(b.maxX, b.maxZ), c4 = project(b.minX, b.maxZ);
+    ctx.fillStyle = 'rgba(13,24,44,0.6)'; ctx.strokeStyle = 'rgba(86,232,255,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(...c1); ctx.lineTo(...c2); ctx.lineTo(...c3); ctx.lineTo(...c4); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    for (const pt of (live.map_points?.empty || [])) {
+      const [px, py] = project(pt[0], pt.length >= 3 ? pt[2] : pt[1]);
+      ctx.fillStyle = 'rgba(255,202,82,0.8)'; ctx.fillRect(px - 2, py - 2, 4, 4);
+    }
+    for (const pt of (live.map_points?.mature || [])) {
+      const x = pt[0], z = pt.length >= 4 ? pt[2] : pt[1], cname = pt.length >= 4 ? pt[3] : pt[2];
+      const [px, py] = project(x, z);
+      ctx.fillStyle = cropColors(cname).top; ctx.fillRect(px - 2.3, py - 2.3, 4.6, 4.6);
+    }
+    for (const [x, y, z] of (prop.beds || [])) {
+      const [px, py] = project(x, z); ctx.fillStyle = '#b993ff'; ctx.fillRect(px - 4, py - 4, 8, 8);
+      mapMarkers.push({ px, py, label: `Bed [${x}, ${y}, ${z}]` });
+    }
+    for (const [x, y, z] of (prop.chests || [])) {
+      const [px, py] = project(x, z); ctx.fillStyle = '#60a5fa'; ctx.fillRect(px - 3.5, py - 3.5, 7, 7);
+      mapMarkers.push({ px, py, label: `Chest [${x}, ${y}, ${z}]` });
+    }
+    clickRipples = clickRipples.filter((r) => nowTs - r.t < 900);
+    for (const r of clickRipples) {
+      const p = (nowTs - r.t) / 900;
+      ctx.strokeStyle = `rgba(56,242,160,${1 - p})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 6 + p * 26, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (smoothPos.ready) {
+      const [px, py] = project(smoothPos.x, smoothPos.z);
+      ctx.fillStyle = '#56e8ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      mapMarkers.push({ px, py, label: `Farmer LIVE [${live.position.join(', ')}]` });
+    }
+    return;
+  }
+
+  lastProjectMeta = null;
+  if (cam3d.autoSpin && !cam3d.dragging) cam3d.yaw += 0.0045;
+
+  const focusX = cameraMode === '3dfollow' && smoothPos.ready ? smoothPos.x : (b.minX + b.maxX) / 2;
+  const focusY = cameraMode === '3dfollow' && smoothPos.ready ? smoothPos.y : 121;
+  const focusZ = cameraMode === '3dfollow' && smoothPos.ready ? smoothPos.z : (b.minZ + b.maxZ) / 2;
+  const baseScale = cameraMode === '3dfollow' ? 14 : 6.2;
+  const zoom = baseScale * cam3d.zoom;
+  const cosY = Math.cos(cam3d.yaw), sinY = Math.sin(cam3d.yaw);
+  const cosP = Math.cos(cam3d.pitch), sinP = Math.sin(cam3d.pitch);
+  const fovDist = 620;
+
+  const proj3 = (wx, wy, wz) => {
+    const dx = wx - focusX, dy = wy - focusY, dz = wz - focusZ;
+    const rx = dx * cosY - dz * sinY;
+    const rz1 = dx * sinY + dz * cosY;
+    const ry = dy * cosP - rz1 * sinP;
+    const rz = dy * sinP + rz1 * cosP;
+    const camZ = fovDist - rz * zoom;
+    const persp = fovDist / Math.max(80, camZ);
+    return {
+      x: W / 2 + rx * zoom * persp,
+      y: H * 0.56 - ry * zoom * persp,
+      depth: rz,
+      scale: zoom * persp,
+    };
+  };
+
+  // Ground baseplate polygon + grid lines
+  const p1 = proj3(b.minX, 120.5, b.minZ), p2 = proj3(b.maxX, 120.5, b.minZ);
+  const p3 = proj3(b.maxX, 120.5, b.maxZ), p4 = proj3(b.minX, 120.5, b.maxZ);
+  ctx.fillStyle = 'rgba(12, 23, 44, 0.72)';
+  ctx.strokeStyle = 'rgba(86, 232, 255, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(86, 232, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let gx = Math.ceil(b.minX / 10) * 10; gx <= b.maxX; gx += 10) {
+    const a = proj3(gx, 120.5, b.minZ), c = proj3(gx, 120.5, b.maxZ);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+  }
+  for (let gz = Math.ceil(b.minZ / 10) * 10; gz <= b.maxZ; gz += 10) {
+    const a = proj3(b.minX, 120.5, gz), c = proj3(b.maxX, 120.5, gz);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+  }
+
+  // Corner holographic boundary beacons
+  for (const [cx, cz] of [[b.minX, b.minZ], [b.maxX, b.minZ], [b.maxX, b.maxZ], [b.minX, b.maxZ]]) {
+    const botP = proj3(cx, 120.5, cz), topP = proj3(cx, 128, cz);
+    ctx.strokeStyle = 'rgba(86, 232, 255, 0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(botP.x, botP.y); ctx.lineTo(topP.x, topP.y); ctx.stroke();
+    ctx.fillStyle = '#56e8ff'; ctx.beginPath(); ctx.arc(topP.x, topP.y, 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Collect painter-sorted 3D voxel renderables
+  const drawList = [];
+  const pushVoxel = (vx, vy, vz, sx, sy, sz, cols, label = null) => {
+    const c = proj3(vx, vy + sy * 0.5, vz);
+    drawList.push({
+      depth: c.depth,
+      draw: () => {
+        const b0 = proj3(vx - sx/2, vy, vz - sz/2);
+        const b1 = proj3(vx + sx/2, vy, vz - sz/2);
+        const b2 = proj3(vx + sx/2, vy, vz + sz/2);
+        const b3 = proj3(vx - sx/2, vy, vz + sz/2);
+        const t0 = proj3(vx - sx/2, vy + sy, vz - sz/2);
+        const t1 = proj3(vx + sx/2, vy + sy, vz - sz/2);
+        const t2 = proj3(vx + sx/2, vy + sy, vz + sz/2);
+        const t3 = proj3(vx - sx/2, vy + sy, vz + sz/2);
+        const poly = (pts, fill) => {
+          ctx.fillStyle = fill;
+          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.closePath(); ctx.fill();
+        };
+        // Draw back/side faces safely based on yaw quadrant + top face
+        const faceList = [
+          { pts: [b0, b1, t1, t0], d: (b0.depth + b1.depth)/2, col: cols.left },
+          { pts: [b1, b2, t2, t1], d: (b1.depth + b2.depth)/2, col: cols.right },
+          { pts: [b2, b3, t3, t2], d: (b2.depth + b3.depth)/2, col: cols.left },
+          { pts: [b3, b0, t0, t3], d: (b3.depth + b0.depth)/2, col: cols.right },
+        ].sort((a, b) => a.d - b.d);
+        poly(faceList[2].pts, faceList[2].col);
+        poly(faceList[3].pts, faceList[3].col);
+        poly([t0, t1, t2, t3], cols.top);
+        if (label) mapMarkers.push({ px: c.x, py: c.y, label });
+      },
+    });
+  };
+
+  // Sanctuary translucent house box around home [384, 121, 557]
+  const home = prop.home || [384, 121, 557];
+  pushVoxel(home[0], 120.5, home[2], 9, 4.5, 9, {
+    top: 'rgba(255, 202, 82, 0.14)', left: 'rgba(86, 232, 255, 0.09)', right: 'rgba(86, 232, 255, 0.06)'
+  }, `Personal Home [${home.join(', ')}]`);
+
+  for (const pt of (live.map_points?.empty || [])) {
+    const x = pt[0], y = pt.length >= 3 ? pt[1] : 120, z = pt.length >= 3 ? pt[2] : pt[1];
+    pushVoxel(x + 0.5, y + 0.4, z + 0.5, 0.8, 0.25, 0.8, { top: '#ffca52', left: '#c48d1a', right: '#9b6e0d' });
+  }
+  for (const pt of (live.map_points?.mature || [])) {
+    const x = pt[0], y = pt.length >= 4 ? pt[1] : 121, z = pt.length >= 4 ? pt[2] : pt[1], cname = pt.length >= 4 ? pt[3] : pt[2];
+    const h = cname === 'sugar_cane' ? 1.85 : 0.72;
+    pushVoxel(x + 0.5, y - 0.5, z + 0.5, 0.72, h, 0.72, cropColors(cname));
+  }
+  for (const [x, y, z] of (prop.beds || [])) {
+    pushVoxel(x + 0.5, y - 0.4, z + 0.5, 1.0, 0.65, 1.8, { top: '#b993ff', left: '#8e62e6', right: '#6f42c1' }, `Bed [${x}, ${y}, ${z}]`);
+  }
+  for (const [x, y, z] of (prop.chests || [])) {
+    pushVoxel(x + 0.5, y - 0.4, z + 0.5, 0.95, 0.95, 0.95, { top: '#60a5fa', left: '#3b82f6', right: '#1d4ed8' }, `Chest [${x}, ${y}, ${z}]`);
+  }
+  for (const t of (live.nearby_threats || [])) {
+    pushVoxel(t.pos[0] + 0.5, t.pos[1], t.pos[2] + 0.5, 0.8, 1.8, 0.8, { top: '#ff6284', left: '#e11d48', right: '#9f1239' }, `⚠ ${t.name} (${t.dist}m)`);
+  }
+
+  // 3D Articulated Farmer Character
+  if (smoothPos.ready) {
+    const stride = (live.speed_bps || 0) > 0.25 ? Math.sin(nowTs * 0.015) * 0.25 : 0;
+    // Legs + Torso + Head stacked in 3D
+    pushVoxel(smoothPos.x + 0.5, smoothPos.y + stride * 0.2, smoothPos.z + 0.5, 0.75, 1.15, 0.55,
+      { top: '#38bdf8', left: '#0284c7', right: '#0369a1' });
+    pushVoxel(smoothPos.x + 0.5, smoothPos.y + 1.15, smoothPos.z + 0.5, 0.85, 0.85, 0.85,
+      { top: '#fde68a', left: '#56e8ff', right: '#0ea5e9' }, `Farmer LIVE [${live.position?.join(', ')}]`);
+  }
+
+  drawList.sort((a, b) => a.depth - b.depth);
+  for (const item of drawList) item.draw();
+
+  // Floating 3D Flight Trail Ribbon above terrain
+  const trail = live.trail || [];
+  if (trail.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(86, 232, 255, 0.72)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    trail.forEach((pt, idx) => {
+      const tx = pt[0], ty = pt.length >= 3 ? pt[1] : 121, tz = pt.length >= 3 ? pt[2] : pt[1];
+      const p = proj3(tx + 0.5, ty + 0.35, tz + 0.5);
+      if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3D Target Laser Beam + Pulse Halo
+  if (smoothPos.ready && live.target_pos) {
+    const fHead = proj3(smoothPos.x + 0.5, smoothPos.y + 1.6, smoothPos.z + 0.5);
+    const tPos = proj3(live.target_pos[0] + 0.5, live.target_pos[1] + 0.5, live.target_pos[2] + 0.5);
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#ff6284';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fHead.x, fHead.y); ctx.lineTo(tPos.x, tPos.y); ctx.stroke();
+    ctx.setLineDash([]);
+    const pulse = (nowTs % 1600) / 1600;
+    ctx.strokeStyle = `rgba(255, 98, 132, ${1 - pulse})`;
+    ctx.beginPath(); ctx.arc(tPos.x, tPos.y, 4 + pulse * 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    mapMarkers.push({ px: tPos.x, py: tPos.y, label: live.target_label || 'Target' });
+  }
+}
+
+let lastRenderMs = 0;
+function renderLoop(nowTs) {
+  const interval = (latestData?.brain?.live?.is_sleeping || latestData?.brain?.live?.paused) ? 200 : 33;
+  if (!document.hidden && latestData?.brain && (nowTs - lastRenderMs >= interval)) {
+    lastRenderMs = nowTs;
+    drawScene3D(latestData.brain, nowTs);
+  }
+  requestAnimationFrame(renderLoop);
+}
+requestAnimationFrame(renderLoop);
+
+const canvasEl = document.getElementById('farm-canvas');
+const tooltipEl = document.getElementById('map-tooltip');
+
+canvasEl.addEventListener('pointerdown', (e) => {
+  if (cameraMode === '2d') return;
+  cam3d.dragging = true;
+  cam3d.lastX = e.clientX;
+  cam3d.lastY = e.clientY;
+  canvasEl.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener('pointerup', () => { cam3d.dragging = false; });
+canvasEl.addEventListener('pointermove', (e) => {
+  if (cam3d.dragging && cameraMode !== '2d') {
+    const dx = e.clientX - cam3d.lastX;
+    const dy = e.clientY - cam3d.lastY;
+    cam3d.lastX = e.clientX;
+    cam3d.lastY = e.clientY;
+    cam3d.yaw -= dx * 0.008;
+    cam3d.pitch = Math.max(0.18, Math.min(1.42, cam3d.pitch + dy * 0.008));
+    tooltipEl.style.display = 'none';
+    return;
+  }
+  const rect = canvasEl.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (canvasEl.width / rect.width);
+  const sy = (e.clientY - rect.top) * (canvasEl.height / rect.height);
+  const hit = mapMarkers.find((m) => Math.hypot(m.px - sx, m.py - sy) < 14);
+  if (hit) {
+    tooltipEl.style.display = 'block';
+    tooltipEl.style.left = `${e.clientX - rect.left + 12}px`;
+    tooltipEl.style.top = `${e.clientY - rect.top - 10}px`;
+    tooltipEl.textContent = hit.label;
+  } else { tooltipEl.style.display = 'none'; }
+});
+canvasEl.addEventListener('wheel', (e) => {
+  if (cameraMode === '2d') return;
+  e.preventDefault();
+  cam3d.zoom = Math.max(0.45, Math.min(2.8, cam3d.zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+}, { passive: false });
+canvasEl.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; });
+canvasEl.addEventListener('click', (e) => {
+  if (cameraMode !== '2d' || !lastProjectMeta?.unproject) return;
+  const rect = canvasEl.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (canvasEl.width / rect.width);
+  const sy = (e.clientY - rect.top) * (canvasEl.height / rect.height);
+  const [tx, tz] = lastProjectMeta.unproject(sx, sy);
+  const b = lastProjectMeta.b;
+  if (tx >= b.minX && tx <= b.maxX && tz >= b.minZ && tz <= b.maxZ) {
+    clickRipples.push({ x: sx, y: sy, t: performance.now() });
+    sendCmd('!goTo', { target: { block_loc: [tx, 121, tz] }, closeness: 1.5 });
+  }
+});
+
+const trendEl = document.getElementById('trend-canvas');
+const trendTip = document.getElementById('trend-tooltip');
+trendEl.addEventListener('mousemove', (e) => {
+  if (!trendPointsMeta.length) return;
+  const rect = trendEl.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (trendEl.width / rect.width);
+  let best = trendPointsMeta[0], bestD = Infinity;
+  for (const p of trendPointsMeta) {
+    const d = Math.abs(p.x - sx);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  if (best && bestD < 32) {
+    trendTip.style.display = 'block';
+    trendTip.style.left = `${Math.min(rect.width - 170, e.clientX - rect.left + 12)}px`;
+    trendTip.style.top = `8px`;
+    trendTip.textContent = `${fmtTime(best.raw.t)} | H:${best.raw.h} R:${best.raw.r} S:${best.raw.s}`;
+  } else { trendTip.style.display = 'none'; }
+});
+trendEl.addEventListener('mouseleave', () => { trendTip.style.display = 'none'; });
+
+function applyPayload(data) {
+  if (!liveEnabled || !data) return;
+  latestData = data;
+  const brain = data.brain || {};
+  const live = brain.live || {};
+  const stats = brain.stats || {};
+  const prop = brain.property || {};
+  const ph = prop.personal_home || {};
+  const lessons = brain.lessons || {};
+
+  document.getElementById('subline').textContent =
+    `HOME [${(prop.home || [384,121,557]).join(', ')}] · PERIMETER X:${prop.bounds?.minX ?? 278}..${prop.bounds?.maxX ?? 393} Z:${prop.bounds?.minZ ?? 547}..${prop.bounds?.maxZ ?? 606}`;
+
+  document.getElementById('creative-alert').style.display =
+    live.online && live.gamemode !== 'survival' ? 'block' : 'none';
+
+  const paused = Boolean(live.paused);
+  const pauseBtn = document.getElementById('pause-btn');
+  if (pauseBtn) {
+    pauseBtn.textContent = paused ? '▶ Resume Brain' : '⏸ Pause Brain';
+    pauseBtn.classList.toggle('active', paused);
+  }
+  const beacon = document.getElementById('live-beacon');
+  if (beacon) beacon.style.background = live.online ? (paused ? 'var(--amber)' : 'var(--emerald)') : 'var(--rose)';
+
+  const pos = live.position ? `(${live.position.join(', ')})` : 'Unknown';
+  document.getElementById('badges').innerHTML = [
+    `<span class="pill-badge ${live.online ? (paused ? 'warn' : 'ok') : 'bad'}">${live.online ? (paused ? '⏸ PAUSED' : '● ONLINE') : '○ STANDBY'}</span>`,
+    `<span class="pill-badge info">⚡ 0% GPU ECO-BRAIN</span>`,
+    `<span class="pill-badge ${live.gamemode === 'survival' ? 'ok' : 'bad'}">🎮 ${esc(String(live.gamemode || 'unknown').toUpperCase())}</span>`,
+    `<span class="pill-badge ${live.inside_boundary !== false ? 'ok' : 'bad'}">${live.inside_boundary !== false ? '🛡 LOCKED INSIDE' : '⚠ OUTSIDE'}</span>`,
+    `<span class="pill-badge info">📍 ${esc(pos)}</span>`,
+    `<span class="pill-badge info">📡 ${esc(live.ping_ms ?? 0)} ms</span>`,
+    `<span class="pill-badge info">⏱ ETA ${esc(live.harvest_eta_text ?? 'Growing')}</span>`,
+    `<span class="pill-badge ${(live.storage_pct ?? 0) >= 85 ? 'bad' : 'info'}">📦 Chests ${esc(live.storage_pct ?? 0)}%</span>`,
+    `<span class="pill-badge ${(live.dropped_items ?? 0) >= 4 ? 'warn' : 'info'}">🧲 Drops ${esc(live.dropped_items ?? 0)}</span>`,
+    `<span class="pill-badge info">📅 Day ${esc(live.world_day ?? 1)}</span>`,
+    `<span class="pill-badge info">${live.weather === 'STORM' ? '⛈ STORM' : (live.weather === 'RAIN' ? '🌧 RAIN' : '🌤 CLEAR')}</span>`,
+    `<span class="pill-badge info">${live.is_sleeping ? '💤 SLEEPING' : (live.cycle === 'NIGHT' ? '🌙 NIGHT' : '☀️ DAY')}</span>`,
+  ].join('');
+
+  document.getElementById('track-target').textContent = live.target_label || live.current_action || 'Idle';
+  document.getElementById('track-dist').textContent = live.distance_to_target != null ? `${live.distance_to_target} m` : '--';
+  document.getElementById('track-speed').textContent = `${Number(live.speed_bps || 0).toFixed(2)} blk/s`;
+
+  const threats = live.nearby_threats || [];
+  const threatEl = document.getElementById('track-threats');
+  threatEl.textContent = threats.length ? `${threats.length} (${threats[0].name} ${threats[0].dist}m)` : '0 Clear';
+  threatEl.style.color = threats.length ? 'var(--rose)' : 'var(--emerald)';
+
+  const startMs = live.session_started_at ? new Date(live.session_started_at).getTime() : Date.now();
+  const elapsedSec = Math.max(1, Math.floor((Date.now() - startMs) / 1000));
+  document.getElementById('track-uptime').textContent = `${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s`;
+  document.getElementById('track-rate').textContent = `${((stats.crops_harvested ?? 0) / (elapsedSec / 60)).toFixed(1)} / min`;
+
+  renderSprites('hearts-row', live.health ?? 20, '/assets/hud/heart_full.png', '/assets/hud/heart_container.png');
+  renderSprites('food-row', live.hunger ?? 20, '/assets/hud/food_full.png', '/assets/hud/food_empty.png');
+  document.getElementById('hp-text').textContent = `${live.health ?? 20} / 20`;
+  document.getElementById('food-text').textContent = `${live.hunger ?? 20} / 20 (Reserve: ${live.food_reserve ?? 0})`;
+  const tod = Number(live.time_of_day || 0) % 24000;
+  document.getElementById('clock-text').textContent = `${live.cycle || 'DAY'} (${tod} / 24000)`;
+  document.getElementById('clock-pin').style.left = `${(tod / 24000) * 100}%`;
+
+  const cullBtn = document.getElementById('cull-btn');
+  if (cullBtn) {
+    const cullOn = Boolean(live.cull_surplus_animals);
+    cullBtn.textContent = cullOn ? '🥩 Herd Cap: Cull ON' : '🥩 Herd Cap: Peaceful';
+    cullBtn.classList.toggle('active', cullOn);
+  }
+  const statCards = [
+    ['Harvested', stats.crops_harvested ?? 0],
+    ['Replanted', stats.crops_replanted ?? 0],
+    ['Vault Stored', stats.items_stored ?? 0],
+    ['Bone Meal', stats.crops_fertilized ?? 0],
+    ['Trees Cut', stats.trees_chopped ?? 0],
+    ['Saplings', stats.saplings_planted ?? 0],
+    ['Soil Tilled', stats.soil_tilled ?? 0],
+    ['Animals Bred', stats.animals_bred ?? 0],
+    ['Eggs Hatched', stats.eggs_hatched ?? 0],
+    ['Emeralds', stats.emeralds_earned ?? 0],
+    ['Charcoal', stats.charcoal_made ?? 0],
+    ['Bread / Baked', (stats.bread_crafted ?? 0) + (stats.potatoes_baked ?? 0) + (stats.bakery_crafted ?? 0)],
+    ['Compressed 9x', stats.blocks_compressed ?? 0],
+    ['Kelp / Fish', (stats.kelp_blocks_made ?? 0) + (stats.fish_caught ?? 0)],
+    ['Rescue / Heal', (stats.animals_rescued ?? 0) + (stats.golems_healed ?? 0)],
+    ['Food Eaten', stats.food_consumed ?? 0],
+    ['Torches / Fill', (stats.torches_placed ?? 0) + (stats.holes_repaired ?? 0)],
+    ['Nights Slept', stats.nights_slept ?? 0],
+    ['Tasks Done', stats.tasks_completed ?? 0],
+    ['Failed', stats.tasks_failed ?? 0],
+  ];
+  const sHash = JSON.stringify(statCards);
+  if (sHash !== lastStatsHash) {
+    lastStatsHash = sHash;
+    document.getElementById('stats-grid').innerHTML = statCards.map(([k, v]) =>
+      `<div class="kpi"><div class="kpi-lbl">${esc(k)}</div><div class="kpi-val">${esc(Number(v).toLocaleString())}</div></div>`
+    ).join('');
+  }
+
+  document.getElementById('updated-at').textContent = `SSE ${fmtTime(live.updated_at)}`;
+  document.getElementById('current-thought').textContent = live.current_thought || 'Thinking...';
+  document.getElementById('last-command').textContent = live.last_command || '--';
+  document.getElementById('last-output').textContent = live.last_output || '--';
+  document.getElementById('memory-summary').textContent = data.memory || 'No memory summary saved yet.';
+
+  renderFeed(brain.brain_log || []);
+  drawTrend(brain.history_series || []);
+
+  document.getElementById('last-scan').textContent = `Scan: ${fmtTime(prop.last_scan)}`;
+  const totalFarmBlocks = Object.values(prop.farm_plots || {}).reduce((a, b) => a + b, 0);
+  const readiness = totalFarmBlocks > 0 ? Math.round(((live.mature_ready ?? 0) / totalFarmBlocks) * 100) : 0;
+  const totalTasks = Math.max(1, (stats.tasks_completed ?? 0) + (stats.tasks_failed ?? 0));
+  const effPct = Math.round(((stats.tasks_completed ?? 0) / totalTasks) * 100);
+  const invTypes = Object.keys(live.inventory || {}).length;
+  const pocketPct = Math.min(100, Math.round((invTypes / 36) * 100));
+
+  const mkGauge = (label, pct, color) => {
+    const r = 18, c = 2 * Math.PI * r, off = c - (pct / 100) * c;
+    return `<div class="gauge">
+      <svg viewBox="0 0 46 46">
+        <circle class="g-bg" cx="23" cy="23" r="${r}"/>
+        <circle class="g-fg" cx="23" cy="23" r="${r}" style="stroke:${color};stroke-dasharray:${c};stroke-dashoffset:${off}"/>
+      </svg>
+      <div><div class="g-lbl">${esc(label)}</div><div class="g-val">${pct}%</div></div>
+    </div>`;
+  };
+  const storagePct = Math.min(100, Math.round(live.storage_pct ?? 0));
+  document.getElementById('gauges-row').innerHTML =
+    mkGauge('Efficiency', effPct, 'var(--emerald)') +
+    mkGauge('Ripe Ready', readiness, 'var(--cyan)') +
+    mkGauge('Pocket Use', pocketPct, 'var(--violet)') +
+    mkGauge('Chest Vault', storagePct, storagePct >= 85 ? 'var(--rose)' : 'var(--amber)');
+
+  document.getElementById('radar-grid').innerHTML = [
+    ['Total Crops', totalFarmBlocks],
+    ['Mature Ready', `${live.mature_ready ?? 0} (${readiness}%)`],
+    ['Empty Soil', live.empty_farmland ?? 0],
+    ['Seeds Held', live.seed_reserve ?? 0],
+    ['Surplus Queued', live.surplus_items ?? 0],
+  ].map(([k, v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+  const plots = Object.entries(prop.farm_plots || {}).sort((a, b) => b[1] - a[1]);
+  document.getElementById('crop-bars').innerHTML = plots.length
+    ? plots.map(([k, v]) => {
+        const pct = totalFarmBlocks ? Math.round((v / totalFarmBlocks) * 100) : 0;
+        return `<div class="bar-row"><div class="bar-head"><span>${esc(k)}</span><span>${v} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('')
+    : '<div class="muted">Scanning farm...</div>';
+
+  const mature = Object.entries(live.mature_by_type || {});
+  document.getElementById('mature-breakdown').innerHTML = mature.length
+    ? mature.map(([k, v]) => `<span class="pill" style="border-color:rgba(56,242,160,0.42);">${esc(k)}: <b>${esc(v)}</b></span>`).join('')
+    : '<span class="muted">None ripe right now (growing).</span>';
+
+  const yieldMap = {};
+  for (const [k, v] of Object.entries(stats.harvested_by_type || {})) {
+    const iconName = k === 'carrots' ? 'carrot' : k === 'potatoes' ? 'potato' : k === 'beetroots' ? 'beetroot' : k;
+    yieldMap[iconName] = v;
+  }
+  const yieldHash = JSON.stringify(yieldMap);
+  if (yieldHash !== lastYieldHash) {
+    lastYieldHash = yieldHash;
+    renderItemGrid('crop-yield-grid', yieldMap, 'Harvesting crops...');
+  }
+
+  const inv = Object.entries(live.inventory || {});
+  document.getElementById('inv-summary').textContent = `${inv.length} types · ${inv.reduce((a, [, v]) => a + v, 0)} items`;
+  const invHash = invFilterText + '|' + JSON.stringify(live.inventory || {});
+  if (invHash !== lastInvHash) {
+    lastInvHash = invHash;
+    renderItemGrid('inventory-grid', live.inventory, 'Inventory empty.');
+  }
+
+  const chestEntries = Object.entries(prop.chest_contents || {});
+  document.getElementById('chest-summary').textContent = `${chestEntries.reduce((a, [, v]) => a + v, 0)} items stored`;
+  const chestHash = invFilterText + '|' + JSON.stringify(prop.chest_contents || {});
+  if (chestHash !== lastChestHash) {
+    lastChestHash = chestHash;
+    renderItemGrid('chest-grid', prop.chest_contents, 'Will sync automatically on next deposit.');
+  }
+
+  document.getElementById('home-assets').innerHTML = [
+    ['Personal Bed', ph.bed ? `[${ph.bed.join(', ')}]` : 'Not scanned'],
+    ['Personal Vault', ph.chest ? `[${ph.chest.join(', ')}]` : 'Not scanned'],
+    ['Craft Bench', ph.crafting_table ? `[${ph.crafting_table.join(', ')}]` : 'Not scanned'],
+    ['Furnace', ph.furnace ? `[${ph.furnace.join(', ')}]` : 'Not scanned'],
+  ].map(([k, v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+  document.getElementById('compound-assets').innerHTML = [
+    `Beds: ${(prop.beds || []).length}`,
+    `Chests: ${(prop.chests || []).length}`,
+    `Tables: ${(prop.crafting_tables || []).length}`,
+    `Furnaces: ${(prop.furnaces || []).length}`,
+    `Sectors: ${(prop.patrol_points || []).length}`,
+  ].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
+
+  document.getElementById('threats-list').innerHTML = threats.length
+    ? threats.map((t) => `<span class="pill" style="border-color:rgba(255,98,132,0.5);">⚠ ${esc(t.name)} (${t.dist}m)</span>`).join('')
+    : '<span class="pill" style="border-color:rgba(56,242,160,0.4);">✓ Perimeter Clear</span>';
+
+  const fails = lessons.recent_failures || [];
+  const blockedCount = Object.keys(lessons.blocked_spots || {}).length;
+  document.getElementById('lessons-list').innerHTML =
+    `<span class="pill">Blocked spots: ${blockedCount}</span>` +
+    fails.slice(0, 4).map((f) => `<span class="pill" style="border-color:rgba(255,98,132,0.4);">${esc(f.action)}: ${esc(f.reason)}</span>`).join('');
+}
+
+const es = new EventSource('/api/farmer/stream');
+es.onmessage = (ev) => {
+  try { applyPayload(JSON.parse(ev.data)); } catch {}
+};
+es.onerror = () => {
+  document.getElementById('cmd-toast').textContent = 'Reconnecting SSE...';
+};
+</script>
+</body>
+</html>
