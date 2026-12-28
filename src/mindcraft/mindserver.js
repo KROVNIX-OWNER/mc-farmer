@@ -198,14 +198,15 @@ export function createMindServer(host_public = false, port = 8080, options = {})
     // a MindServer on another port than the usual one keeps a firehose file of its own
     startFirehose(path.join(sessions.dirs.bots, port === 8080 ? 'firehose.jsonl' : `firehose_${port}.jsonl`));
 
-    // Serve static files
+    // Serve farmer UI as default root before static index.html fallback
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     app.use(express.json());
-    app.use(express.static(path.join(__dirname, 'public')));
 
     app.get('/', (req, res) => {
         res.redirect('/farmer');
     });
+
+    app.use(express.static(path.join(__dirname, 'public')));
 
     app.get('/health', (req, res) => {
         const conn = agent_connections['farmer'];
