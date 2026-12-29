@@ -1243,7 +1243,18 @@ async function goToSmart(bot, targetVec, closeness = 2.2) {
         const midZ = Math.max(PROPERTY_BOUNDS.minZ + 2, Math.min(PROPERTY_BOUNDS.maxZ - 2, 552));
         await skills.goToPosition(bot, midX + 0.5, 121, midZ + 0.5, 4);
     }
-    return await skills.goToPosition(bot, targetVec.x + 0.5, targetVec.y, targetVec.z + 0.5, closeness);
+    const ok = await skills.goToPosition(bot, targetVec.x + 0.5, targetVec.y, targetVec.z + 0.5, closeness);
+    // Climb out immediately if bot stepped into a 1-block water hole or pit
+    if (bot.entity?.position && bot.entity.position.y < 120) {
+        try {
+            bot.setControlState('jump', true);
+            bot.setControlState('forward', true);
+            await new Promise((r) => setTimeout(r, 650));
+        } finally {
+            bot.clearControlStates();
+        }
+    }
+    return ok;
 }
 
 export async function storeSurplusInChest(bot, brain) {
@@ -1764,6 +1775,11 @@ export async function patrolFarm(bot, brain) {
     }
     const scan = brain.scanProperty(bot, 48);
     brain.state.stats.patrols_completed++;
+    // Subtle anti-AFK look pulse so Aternos never idle-kicks solo farmer
+    try {
+        const yaw = (bot.entity?.yaw ?? 0) + (Math.random() - 0.5) * 0.5;
+        await bot.look(yaw, 0, true);
+    } catch { /* ignore */ }
     if (ok) {
         brain.recordSuccess('patrolFarm', `Patrolled farm sector (${tx}, ${ty}, ${tz}); mature=${scan.matureCrops.length}, empty=${scan.emptyFarmland.length}`);
     }
@@ -3563,6 +3579,69 @@ export async function defendFarmCompound(bot, brain) {
     }
 }
 
+export async function unstickAndClimb(bot, brain) {
+    if (!bot?.entity) return false;
+    const pos = bot.entity.position;
+    try {
+        bot.setControlState('jump', true);
+        bot.setControlState('forward', true);
+        bot.setControlState(Math.random() < 0.5 ? 'left' : 'right', true);
+        await new Promise((r) => setTimeout(r, 750));
+    } finally {
+        bot.clearControlStates();
+    }
+    const [hx, hy, hz] = PROPERTY_BOUNDS.home;
+    if (pos.y < 120 || !isInsideProperty(pos.x, pos.z)) {
+        await skills.goToPosition(bot, hx + 0.5, hy, hz + 0.5, 3.0);
+    }
+    brain._stuckCycles = 0;
+    brain.recordSuccess('unstick', `Freed from pit/obstacle near (${Math.floor(pos.x)}, ${Math.floor(pos.y)}, ${Math.floor(pos.z)})`);
+    return true;
+}
+
+export async function compostExcessSeeds(bot, brain, maxFeed = 24) {
+    await ensureInsideProperty(bot, brain);
+    const seedNames = ['wheat_seeds', 'beetroot_seeds'];
+    const seedItem = bot.inventory.items().find((i) => seedNames.includes(i.name) && i.count > 96);
+    if (!seedItem) {
+        brain._skipCompostUntil = Date.now() + 45000;
+        return false;
+    }
+    const composter = world.getNearestBlockWhere(bot, (b) => b?.name === 'composter' && isInsideProperty(b.position.x, b.position.z), 44);
+    if (!composter) {
+        brain._skipCompostUntil = Date.now() + 90000;
+        return false;
+    }
+    brain.setActiveTarget('compostSeeds', composter.position, `Composting excess ${seedItem.name} for bone_meal`);
+    const ok = await goToSmart(bot, composter.position, 2.5);
+    if (!ok) {
+        brain._skipCompostUntil = Date.now() + 30000;
+        return false;
+    }
+    let fed = 0;
+    const toFeed = Math.min(maxFeed, seedItem.count - 64);
+    for (let i = 0; i < toFeed; i++) {
+        const cur = bot.inventory.items().find((it) => it.name === seedItem.name);
+        if (!cur || cur.count <= 64) break;
+        try {
+            await bot.equip(cur, 'hand');
+            await bot.activateBlock(composter);
+            fed++;
+            await new Promise((r) => setTimeout(r, 140));
+        } catch {
+            break;
+        }
+    }
+    await skills.pickupNearbyItems(bot, 4);
+    brain._skipCompostUntil = Date.now() + 40000;
+    if (fed > 0) {
+        brain.recordSuccess('compostSeeds', `Composted ${fed} excess ${seedItem.name} into bone_meal`);
+        brain.updateLiveMetrics(bot);
+        return true;
+    }
+    return false;
+}
+
 export async function parseNaturalOwnerChat(agent, source, message) {
     const brain = agent?.farmer_brain;
     if (!brain || !message) return null;
@@ -3889,17 +3968,42 @@ export async function runSmartCycleStep(agent) {
     const brain = agent.farmer_brain;
     if (!bot?.entity || !brain) return false;
 
+    if (!bot._clearLagHooked) {
+        bot._clearLagHooked = true;
+        bot.on('messagestr', (msg) => {
+            const text = String(msg || '');
+            if (/clearlag/i.test(text) && /cleared in\s*(30|15|10|5|4|3|2|1)\b/i.test(text)) {
+                brain._urgentClearLagUntil = Date.now() + 25000;
+            }
+        });
+    }
+
     brain.refreshLiveRadar(bot);
     const l = brain.state.live;
     if (l.paused) {
         brain.updateLiveMetrics(bot);
         return true;
     }
+
+    // Detect pit-fall or stuck cycles when awake
+    const curPos = bot.entity.position;
+    if (brain._lastPos && l.cycle !== 'NIGHT') {
+        const moved = curPos.distanceTo(brain._lastPos);
+        brain._stuckCycles = moved < 0.35 ? (brain._stuckCycles || 0) + 1 : 0;
+    } else {
+        brain._stuckCycles = 0;
+    }
+    brain._lastPos = curPos.clone();
+
     let cmd = null;
     let params = {};
     let thought = '';
 
-    if (((l.hunger ?? 20) < 18 || (l.health ?? 20) < 15) && (l.food_reserve ?? 0) > 0 && (l.hunger ?? 20) < 20) {
+    if (curPos.y < 119 || (brain._stuckCycles || 0) >= 3) {
+        await unstickAndClimb(bot, brain);
+        brain.updateLiveMetrics(bot);
+        return true;
+    } else if (((l.hunger ?? 20) < 18 || (l.health ?? 20) < 15) && (l.food_reserve ?? 0) > 0 && (l.hunger ?? 20) < 20) {
         cmd = '!farmerEat';
         thought = `Vitals check (HP ${l.health}/20, Hunger ${l.hunger}/20), eating from food reserve.`;
     } else if (!l.inside_boundary) {
@@ -3909,6 +4013,10 @@ export async function runSmartCycleStep(agent) {
     } else if ((l.nearby_threats?.[0]?.dist ?? 99) <= 8 && Date.now() >= (brain._skipDefendUntil || 0)) {
         cmd = '!defendCompound';
         thought = `Hostile ${l.nearby_threats[0].name} detected within ${l.nearby_threats[0].dist}m; engaging Shield-Guard / Creeper safety response.`;
+    } else if (Date.now() < (brain._urgentClearLagUntil || 0) && (l.dropped_items ?? 0) >= 1) {
+        cmd = '!patrolFarm';
+        brain._urgentClearLagUntil = 0;
+        thought = `Urgent ClearLag Alert: rescuing ${l.dropped_items} dropped item(s) before wipe!`;
     } else if (l.cycle === 'NIGHT' && Date.now() >= (brain._skipPerimeterLockUntil || 0)) {
         cmd = '!lockPerimeter';
         thought = 'Nighttime perimeter guard: securing Trading Hall, Living House doors, and paddock gates.';
@@ -3952,6 +4060,9 @@ export async function runSmartCycleStep(agent) {
     } else if (Date.now() >= (brain._skipBoneMealUntil || 0) && ((l.inventory?.bone_meal ?? 0) > 0 || (brain.state.property.chest_contents?.bone_meal ?? 0) > 0)) {
         cmd = '!useBoneMeal';
         thought = 'Sprinkling bone meal on immature crops to boost harvest speed.';
+    } else if (Date.now() >= (brain._skipCompostUntil || 0) && ((l.inventory?.wheat_seeds ?? 0) > 96 || (l.inventory?.beetroot_seeds ?? 0) > 96)) {
+        cmd = '!compostSeeds';
+        thought = 'Converting excess seeds in composter into free bone_meal.';
     } else if (Date.now() >= (brain._skipBreedUntil || 0)) {
         cmd = '!tendAnimals';
         thought = 'Tending chickens, cows, sheep, and pigs inside property.';

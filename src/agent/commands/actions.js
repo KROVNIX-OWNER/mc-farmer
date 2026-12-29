@@ -28,6 +28,7 @@ import {
     hydrateDryFarmland,
     proactiveSupplyRestock,
     defendFarmCompound,
+    compostExcessSeeds,
     lockCompoundPerimeter,
     consolidateHomeChests,
 } from '../farmer_brain.js';
@@ -842,6 +843,15 @@ export const actionsList = [
             if (!agent.farmer_brain) return 'Farmer brain not initialized.';
             await consolidateHomeChests(agent.bot, agent.farmer_brain);
         }, false, 4)
+    },
+    {
+        name: '!compostSeeds',
+        description: 'Compost excess wheat/beetroot seeds into free bone_meal.',
+        params: {},
+        perform: runAsAction(async (agent) => {
+            if (!agent.farmer_brain) return 'Farmer brain not initialized.';
+            await compostExcessSeeds(agent.bot, agent.farmer_brain);
+        }, false, 3)
     },
     {
         name: '!pauseFarmer',
