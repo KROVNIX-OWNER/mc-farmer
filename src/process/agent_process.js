@@ -11,6 +11,7 @@ export class AgentProcess {
         this.name = name;
         this.port = port;
         this.consecutiveQuickExits = 0;
+        this.manualStop = false;
     }
 
     /** What a restart prompts the agent with: what was set for the next one (restart_message), once, or that it was restarted. */
@@ -21,6 +22,7 @@ export class AgentProcess {
     }
 
     start(load_memory=false, init_message=null, note=null) {
+        this.manualStop = false;
         this.running = true;
 
         let args = ['--max-old-space-size=128', init_agent_path, this.name];
@@ -68,7 +70,7 @@ export class AgentProcess {
             this.running = false;
             logoutAgent(this.name);
 
-            if (code !== 0 && signal !== 'SIGINT') {
+            if (!this.manualStop && signal !== 'SIGINT') {
                 const uptimeMs = Date.now() - startedAt;
                 if (uptimeMs >= 30000) {
                     this.consecutiveQuickExits = 0;
@@ -77,14 +79,14 @@ export class AgentProcess {
                 }
                 const low = recentOutput.toLowerCase();
                 const isOfflineOrThrottle = /econnrefused|etimedout|offline|maintenance|throttl|not started|reset/.test(low);
-                // Adaptive backoff (Aternos-aware): 15s -> 30s -> 60s when server offline or restarting quickly
-                const backoffSchedule = [15000, 30000, 60000];
+                // Fast adaptive backoff: 10s -> 15s -> 25s max so farmer joins as soon as Aternos turns ON
+                const backoffSchedule = [10000, 15000, 25000];
                 const delayMs = (this.consecutiveQuickExits > 0 || isOfflineOrThrottle)
                     ? backoffSchedule[Math.min(backoffSchedule.length - 1, Math.max(0, this.consecutiveQuickExits - 1))]
-                    : 15000;
+                    : 10000;
                 console.warn(`Agent ${this.name} reconnecting in ${Math.round(delayMs / 1000)}s (quickExits=${this.consecutiveQuickExits}, offlineSignal=${isOfflineOrThrottle})...`);
                 setTimeout(() => {
-                    if (!this.running) {
+                    if (!this.running && !this.manualStop) {
                         this.start(true, this.takeRestartMessage());
                     }
                 }, delayMs);
@@ -99,6 +101,7 @@ export class AgentProcess {
     }
 
     stop() {
+        this.manualStop = true;
         if (!this.running) return;
         this.process.kill('SIGINT');
     }
